@@ -493,9 +493,12 @@ die `tag`-Spalte gebraucht wird.
 
 | Endpoint | in | out | cache | hit | erwartet je 1.000 Calls |
 |---|---|---|---|---|---|
-| Sail Research (fp4) | 0,02 | 0,20 | 0,001 | 92,6 % | $0,105 |
-| DeepInfra (fp8) | 0,0784 | 0,2352 | 0,0024 | 94,8 % | $0,130 |
-| Ambient (fp4) | 0,045 | 0,25 | 0,0025 | 77,8 % | $0,149 |
+| Sail Research (fp4) | 0,02 | 0,20 | 0,001 | 92,6 % | $0,1048 |
+| DeepInfra (fp8) | 0,0784 | 0,2352 | 0,0024 | 94,8 % | $0,1303 |
+| Ambient (fp4) | 0,045 | 0,25 | 0,0025 | 77,8 % | $0,1489 |
+
+(Gerechnet mit vier Nachkommastellen; die Tabelle in der Anwendung rundet je nach Größenordnung
+auf 2–4 Stellen.)
 
 Nachrechenbar am ersten Fall: Input 2.000 Token/Call, davon 1.852 im Cache → frisch 148.
 `(148 × 0,02 + 1.852 × 0,001 + 500 × 0,20) / 1e6 = 0,0001048` pro Call.
