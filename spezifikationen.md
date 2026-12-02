@@ -1,6 +1,6 @@
 # Spezifikation — OpenRouter-Provider-Vergleich als Desktop-Anwendung
 
-Stand: 10. November 2026
+Stand: 2. Dezember 2026
 Referenzimplementierung: die Web-Fassung in diesem Repository
 (<https://joschuajaenicke-ui.github.io/provider-comparison/>)
 
@@ -42,7 +42,7 @@ Gegenüber der Web-Fassung ändert sich nur der Transport, nicht die Logik:
 1. **Datenabruf im Prozess.** Statt einer täglichen GitHub-Action lädt die Anwendung die Daten
    selbst: einmal beim Start (falls der lokale Bestand älter als 24 h ist) und auf Knopfdruck.
 2. **Lokaler Datenbestand.** Die Rohdaten werden als eine Datei im Benutzerverzeichnis abgelegt
-   (Referenz: 588 KB für 678 Modelle, 1.768 Endpoints, 97 Anbieter). Beim Start wird dieser
+   (Referenz: rund 600 KB für gut 650 Modelle, ~1.600 Endpoints, ~96 Anbieter). Beim Start wird dieser
    Bestand sofort angezeigt, damit das Fenster nicht leer ist; die Aktualisierung läuft danach.
 3. **Kein Fortschrittszwang.** Ein fehlgeschlagenes Modell (HTTP-Fehler, Timeout) wird
    übersprungen und gezählt; die Aktualisierung bricht deswegen nicht ab. Erst wenn **kein**
@@ -105,8 +105,9 @@ maßgeblich ist der **letzte** Punkt der Reihe.
 
 **Die Cache-Trefferquote gibt es ausschließlich hier.** Die offizielle `/v1`-API enthält sie
 nicht — weder pro Modell noch pro Endpoint. Wer die Quote braucht, muss diesen Weg gehen. Sie liegt
-für die meisten Endpoints vor: im Referenzbestand für 1.646 von 1.768 (32 ohne Endpoint-Zuordnung,
-122 ohne Wert), Spanne 0,0–99,5 %, Median 56,2 %. Beim Referenzmodell aus §17 sind es 50 von 50.
+für die meisten Endpoints vor: im Referenzbestand für 1.511 von 1.612 (26 ohne Endpoint-Zuordnung,
+101 ohne Wert), Spanne 0,0–99,6 %, Median 59,5 % (Stand 1.12.2026). Beim Referenzmodell aus §17
+sind es alle Endpoints.
 
 ### 4.4 Zuordnung und Fallstricke
 
@@ -176,18 +177,22 @@ und so gespeichert und gerechnet. Alle Kostenrechnungen teilen anschließend dur
 
 `hit` kann ganz fehlen (nicht nur `null`) — die Frontend-Statistik liefert dann keinen Wert für
 diesen Endpoint. Beide Fälle gleich behandeln: kein Wert. Ein fehlender Cache-Tarif ist häufig
-und kein Sonderfall: 486 der 1.768 Endpoints im Referenzbestand haben `cache = null`.
+und kein Sonderfall: 468 der 1.612 Endpoints im Referenzbestand haben `cache = null`.
 
 ### 5.3 Betriebsstatus
 
 `status = 0` ist normal, jeder andere Wert wird als **degradiert** angezeigt. Beobachtete Werte
-im Referenzdatensatz:
+im Referenzbestand (Stand 1.12.2026, 1.612 Endpoints):
 
-| Wert | Anzahl | Median-Uptime | Beobachtung |
-|---|---|---|---|
-| `0` | 1.727 | 100 % | normal |
-| `-2` | 24 | 91,7 % | läuft, aber ausgebremst (TTFT bis 5,6 s) |
-| `-5` | 17 | 9,5 % | praktisch ausgefallen, meist 0 % und ohne Messwerte |
+| Wert | Anzahl | Median-Uptime | Median tok/s | Median TTFT | Beobachtung |
+|---|---|---|---|---|---|
+| `0` | 1.582 | 100 % | 78 | 931 ms | normal |
+| `-2` | 23 | 92,8 % | 40 | 1.658 ms | läuft, aber ausgebremst |
+| `-5` | 7 | 48,4 % | 29 | 1.911 ms | überwiegend Ausfall, oft ohne Messwerte |
+
+Die Zuordnung der Codes schwankt von Tag zu Tag — an anderen Tagen lag `-5` bei 9,5 %
+Median-Uptime. Für die Anwendung zählt nur: `≠ 0` heißt „nicht normal“, die Zahlen stehen daneben
+in der Tabelle.
 
 **OpenRouter dokumentiert diese Skala nicht.** Die Bedeutung ist aus dem Vergleich mit den
 Messwerten abgeleitet und kann sich ändern. Die Anwendung darf `status` deshalb nur als Fahne
@@ -474,24 +479,26 @@ Kennzahlen zum Profil immer dann mit „—“ belegen, wenn keine Grundlage exi
 
 ## 17 Referenzwerte für Abnahmetests
 
-Datenstand 10.11.2026, 11:00 UTC. Die Zahlen driften täglich; für einen Test den genannten Stand
-verwenden oder die Endpoint-Zahl als Toleranz behandeln.
+Die Datenabhängigen Werte unten sind **illustrativ** (Datenstand 1.12.2026, 00:54 UTC): Sie
+driften täglich und dienen nur dazu, eine frische Implementierung gegen einen echten Abruf zu
+prüfen. Verbindlich sind allein die Rechenproben ohne Daten.
 
 **Startmodell `deepseek/deepseek-v4.1-flash-1017`** (Permaslug
-`deepseek/deepseek-v4.1-flash-20261017`): 50 Endpoints, 40 Anbieter, 2 Endpoints ohne
-Durchsatzmessung, 3 mit `status ≠ 0`, alle mit Cache-Tarif, Output-Preise 0,15–2,40 $/Mio.
+`deepseek/deepseek-v4.1-flash-20261017`): 55 Endpoints, 43 Anbieter, 1 Endpoint ohne
+Durchsatzmessung, keiner mit `status ≠ 0`, alle mit Cache-Tarif, Output-Preise 0,20–2,40 $/Mio.
+Sail Research erscheint zweimal (zwei Varianten mit identischen Werten) — genau der Fall, für den
+die `tag`-Spalte gebraucht wird.
 
 **Kostenprofil 1.000 Calls / 2 Mio Input / 0,5 Mio Output / Cache-Modus „Anbieter“:**
 
 | Endpoint | in | out | cache | hit | erwartet je 1.000 Calls |
 |---|---|---|---|---|---|
-| Sail Research (fp4) | 0,101 | 0,15 | 0,0067 | 91,2 % | $0,105 |
-| DeepInfra (fp8) | 0,0784 | 0,2352 | 0,0024 | 96,7 % | $0,13 |
-| Particle AI (unknown) | 0,025 | 0,25 | 0,0015 | 79,2 % | $0,14 |
-| BaseTen (unknown) | 0,6 | 2,4 | 0,014 | 58,7 % | $1,71 |
+| Sail Research (fp4) | 0,02 | 0,20 | 0,001 | 92,6 % | $0,105 |
+| DeepInfra (fp8) | 0,0784 | 0,2352 | 0,0024 | 94,8 % | $0,130 |
+| Ambient (fp4) | 0,045 | 0,25 | 0,0025 | 77,8 % | $0,149 |
 
-Nachrechenbar am ersten Fall: Input 2.000 Token/Call, davon 1.824 im Cache → frisch 176.
-`(176 × 0,101 + 1.824 × 0,0067 + 500 × 0,15) / 1e6 = 0,000105` pro Call.
+Nachrechenbar am ersten Fall: Input 2.000 Token/Call, davon 1.852 im Cache → frisch 148.
+`(148 × 0,02 + 1.852 × 0,001 + 500 × 0,20) / 1e6 = 0,0001048` pro Call.
 
 **Rechenprobe ohne Daten** — Endpoint mit in 0,25 / out 1,00 / cache 0,05 / hit 80 %, Profil
 1.000 Calls × 2.000 Input × 500 Output:
