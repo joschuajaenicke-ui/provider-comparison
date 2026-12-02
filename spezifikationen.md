@@ -1,11 +1,13 @@
-# Spezifikation — OpenRouter-Provider-Vergleich als Desktop-Anwendung
+# Spezifikation — OpenRouter-Provider-Vergleich
 
 Stand: 2. Dezember 2026
-Referenzimplementierung: die Web-Fassung in diesem Repository
-(<https://joschuajaenicke-ui.github.io/provider-comparison/>)
+Referenzimplementierung: <https://joschuajaenicke-ui.github.io/provider-comparison/>
 
-Das Dokument beschreibt **Verhalten und Rechenregeln**, die eine Neuimplementierung als
-Desktop-Anwendung erfüllen muss. Es beschreibt nicht die Technik: Fensteraufteilung in Pixeln,
+Dieses Dokument beschreibt das Verhalten des Programms: welche Daten es woher nimmt, wie es
+rechnet, was es anzeigt und wie es sich in Sonderfällen verhält. Es ist als Grundlage für eine
+Neuimplementierung gedacht — unabhängig von Sprache, Framework und Plattform.
+
+Beschrieben sind **Verhalten und Rechenregeln**, nicht die Technik: Fensteraufteilung in Pixeln,
 Farbtöne, Widget-Klassen und Framework sind frei wählbar. Alle Zahlenbeispiele sind gegen die
 Referenzimplementierung geprüft.
 
@@ -33,23 +35,23 @@ keine Modelle auf und braucht kein Konto.
 | Eigene Messungen (eigene Requests, Latenztests) | alle Zahlen kommen von OpenRouter |
 | Qualitätsbewertung der Modelle | nicht messbar aus diesen Daten |
 | Konten, Anmeldung, API-Key | alle Quellen sind ohne Auth lesbar |
-| Server, Telemetrie, Cloud-Speicherung | reine Desktop-Anwendung |
+| Server, Telemetrie, Cloud-Speicherung | die Anwendung läuft eigenständig |
 
-## 3 Randbedingungen der Desktop-Variante
+## 3 Randbedingungen
 
-Gegenüber der Web-Fassung ändert sich nur der Transport, nicht die Logik:
+Für den Betrieb ergeben sich fünf Anforderungen, die unabhängig von der Umsetzung gelten:
 
-1. **Datenabruf im Prozess.** Statt einer täglichen GitHub-Action lädt die Anwendung die Daten
-   selbst: einmal beim Start (falls der lokale Bestand älter als 24 h ist) und auf Knopfdruck.
+1. **Datenabruf durch die Anwendung selbst.** Die Daten werden einmal beim Start geladen (falls
+   der lokale Bestand älter als 24 h ist) und auf Knopfdruck aktualisiert.
 2. **Lokaler Datenbestand.** Die Rohdaten werden als eine Datei im Benutzerverzeichnis abgelegt
-   (Referenz: rund 600 KB für gut 650 Modelle, ~1.600 Endpoints, ~96 Anbieter). Beim Start wird dieser
-   Bestand sofort angezeigt, damit das Fenster nicht leer ist; die Aktualisierung läuft danach.
-3. **Kein Fortschrittszwang.** Ein fehlgeschlagenes Modell (HTTP-Fehler, Timeout) wird
+   (Referenz: rund 600 KB für gut 650 Modelle, ~1.600 Endpoints, ~96 Anbieter). Beim Start wird
+   dieser Bestand sofort angezeigt, damit die Ansicht nicht leer ist; die Aktualisierung läuft
+   danach.
+3. **Fehlertoleranz.** Ein fehlgeschlagenes Modell (HTTP-Fehler, Timeout) wird
    übersprungen und gezählt; die Aktualisierung bricht deswegen nicht ab. Erst wenn **kein**
    Modell geladen werden konnte, gilt die Aktualisierung als gescheitert.
-4. **Kein CSP-Zwang.** Es entfallen alle Einschränkungen, die aus der statischen Web-Seite
-   stammen (keine Inline-Skripte, nur eigene Dateien). Die Anwendung darf direkt gegen
-   `openrouter.ai` sprechen.
+4. **Direkter Netzzugriff.** Die Anwendung spricht selbst mit `openrouter.ai`; es gibt keinen
+   Proxy und keinen Dienst dazwischen.
 5. **Datenschutz.** Der Activity-Log wird ausschließlich lokal gelesen und nie übertragen.
    Die Anwendung sendet nur die unter §4 genannten Abrufe an OpenRouter.
 
